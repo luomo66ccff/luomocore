@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Status Components - LuomoCore{% endblock %}
+{% block module %}Status Components{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Status components</p>
+    <h1>Components</h1>
+    <p>Public visibility, criticality, and display labels. Check targets are intentionally not editable here.</p>
+  </div>
+  <form method="post" action="/admin/status/check-now">
+    <button class="btn primary" type="submit">Check Now</button>
+  </form>
+</section>
+
+<section class="repo-grid">
+  {% for component in components %}
+  <article class="repo-card">
+    <div class="panel-head">
+      <h2>{{ component.name }}</h2>
+      <span class="badge status-{{ component.current_status or 'operational' }}">{{ component.current_status or 'operational' }}</span>
+    </div>
+    <dl class="kv-list">
+      <div><dt>Slug</dt><dd>{{ component.slug }}</dd></div>
+      <div><dt>Type</dt><dd>{{ component.check_type }}</dd></div>
+      <div><dt>Enabled</dt><dd>{{ 'yes' if component.enabled else 'no' }}</dd></div>
+      <div><dt>Public</dt><dd>{{ 'yes' if component.public else 'no' }}</dd></div>
+      <div><dt>Critical</dt><dd>{{ 'yes' if component.critical else 'no' }}</dd></div>
+      <div><dt>Last check</dt><dd>{{ component.checked_at or '-' }}</dd></div>
+      <div><dt>Raw error</dt><dd>{{ component.raw_error or '-' }}</dd></div>
+    </dl>
+    <form class="stack-form" method="post" action="/admin/status/components/{{ component.id }}/update">
+      <label><span>Name</span><input name="name" value="{{ component.name }}" required></label>
+      <label><span>Description</span><textarea name="description">{{ component.description or '' }}</textarea></label>
+      <label><span>Sort</span><input name="sort_order" type="number" value="{{ component.sort_order }}"></label>
+      <label class="checkline"><input type="checkbox" name="public" value="1" {{ 'checked' if component.public else '' }}> Public</label>
+      <label class="checkline"><input type="checkbox" name="critical" value="1" {{ 'checked' if component.critical else '' }}> Critical</label>
+      <button class="btn secondary" type="submit">Save</button>
+    </form>
+    <form method="post" action="/admin/status/components/{{ component.id }}/toggle">
+      <button class="btn ghost" type="submit">{{ 'Disable' if component.enabled else 'Enable' }}</button>
+    </form>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

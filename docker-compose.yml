@@ -1,0 +1,40 @@
+services:
+  caddy:
+    container_name: luomocore-caddy
+    depends_on:
+    - luomocore
+    image: caddy:2-alpine
+    ports:
+    - 80:80
+    - 443:443
+    profiles:
+    - proxy
+    restart: unless-stopped
+    volumes:
+    - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    - ./data/caddy/data:/data
+    - ./data/caddy/config:/config
+  cloudflared:
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    container_name: luomocore-cloudflared
+    depends_on:
+    - luomocore
+    image: cloudflare/cloudflared:latest
+    profiles:
+    - tunnel
+    restart: unless-stopped
+  luomocore:
+    build: .
+    container_name: luomocore
+    env_file:
+    - .env
+    ports:
+    - 127.0.0.1:8787:8787
+    restart: unless-stopped
+    volumes:
+    - ./data:/app/data
+    - ./reports:/app/reports
+    - ./backups:/app/backups
+    - /opt/projects:/opt/projects:ro
+    - /var/log:/host/var/log:ro
+    - /var/run/docker.sock:/var/run/docker.sock:ro

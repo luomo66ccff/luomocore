@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Brain - LuomoCore{% endblock %}
+{% block module %}Brain{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Project memory system</p>
+    <h1>Brain Memory Stream</h1>
+    <p>Chronological memory for deploys, alerts, commits, Codex actions, and manual notes.</p>
+  </div>
+  <a class="btn primary" href="#add-memory">Add Memory</a>
+</section>
+
+{% if added %}
+<div class="toast">Memory added.</div>
+{% endif %}
+
+<section class="filter-panel">
+  <div class="quick-filters" aria-label="Quick filters">
+    {% for label, value in [('All','all'),('Today','today'),('Warning+','warning'),('Git','git'),('Deploy','deploy'),('Cloudflare','cloudflare'),('Codex','codex'),('Manual','manual')] %}
+    <a class="{{ 'active' if filters.quick == value else '' }}" href="/brain?quick={{ value }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <form class="filters" method="get">
+    <input type="hidden" name="quick" value="{{ filters.quick }}">
+    <label><span>Project</span><input name="project" value="{{ filters.project }}" placeholder="Any project"></label>
+    <label><span>Event Type</span><select name="event_type">
+      {% for value in event_types %}
+      <option value="{{ value }}" {{ 'selected' if filters.event_type == value else '' }}>{{ value or 'Any type' }}</option>
+      {% endfor %}
+    </select></label>
+    <label><span>Severity</span><select name="severity">
+      {% for value in severities %}
+      <option value="{{ value }}" {{ 'selected' if filters.severity == value else '' }}>{{ value or 'Any severity' }}</option>
+      {% endfor %}
+    </select></label>
+    <label><span>Keyword</span><input name="q" value="{{ filters.q }}" placeholder="Search memory"></label>
+    <label><span>Limit</span><input name="limit" type="number" min="1" max="200" value="{{ filters.limit }}"></label>
+    <button class="btn secondary" type="submit">Search</button>
+  </form>
+</section>
+
+<section id="add-memory" class="panel memory-form">
+  <div class="panel-head">
+    <h2>Add Memory</h2>
+    <span class="badge info">Manual</span>
+  </div>
+  <form method="post" action="/brain/memory">
+    <label><span>Project</span><input name="project" placeholder="LuomoCore"></label>
+    <label><span>Event Type</span><select name="event_type">
+      {% for value in memory_event_types %}
+      <option value="{{ value }}" {{ 'selected' if value == 'manual_note' else '' }}>{{ value }}</option>
+      {% endfor %}
+    </select></label>
+    <label><span>Title</span><input name="title" placeholder="Short memory title" required></label>
+    <label><span>Severity</span><select name="severity">
+      {% for value in ['info','notice','warning','critical'] %}
+      <option value="{{ value }}" {{ 'selected' if value == 'info' else '' }}>{{ value }}</option>
+      {% endfor %}
+    </select></label>
+    <label><span>Tags</span><input name="tags" placeholder="ops, deploy"></label>
+    <label class="full"><span>Content</span><textarea name="content" placeholder="Write the full memory here"></textarea></label>
+    <button class="btn primary full" type="submit">Save Memory</button>
+  </form>
+</section>
+
+<section class="timeline">
+  {% for group in event_groups %}
+  <section class="timeline-day">
+    <h2>{{ group.date }}</h2>
+    {% for event in group.events %}
+    <article class="timeline-item severity-{{ event.severity }}">
+      <div class="timeline-pin"></div>
+      <div class="event-meta">
+        <span>{{ event.friendly_time }}</span>
+        <span class="badge info">{{ event.event_type }}</span>
+        <span class="badge {{ event.severity }}">{{ event.severity }}</span>
+      </div>
+      <h3>{{ event.title }}</h3>
+      <p>{{ event.summary }}</p>
+      <div class="event-tags">
+        <span>{{ event.source or 'unknown source' }}</span>
+        <span>{{ event.project or 'no project' }}</span>
+        {% if event.tags %}
+        {% for tag in event.tags.split(',') %}
+        <span>{{ tag.strip() }}</span>
+        {% endfor %}
+        {% endif %}
+      </div>
+      <details>
+        <summary>Details</summary>
+        <pre>{{ event.content or '' }}</pre>
+        {% if event.raw_ref %}<code>{{ event.raw_ref }}</code>{% endif %}
+      </details>
+    </article>
+    {% endfor %}
+  </section>
+  {% else %}
+  <div class="empty-state">No memory events found.</div>
+  {% endfor %}
+</section>
+{% endblock %}

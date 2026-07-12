@@ -1,0 +1,84 @@
+{% extends "public_base.html" %}
+{% block title %}Status - LuomoCore{% endblock %}
+{% block content %}
+<div class="mascot-card" style="margin-bottom: 22px;">
+  <div class="mascot-orb"><div class="mascot-face">✦</div></div>
+  <div class="mascot-content"><p class="eyebrow">Luomo-chan</p><h3>Cloud systems are under watch.</h3><p>Your files, APIs, terminals, and bots are quietly glowing.</p></div>
+</div>
+<section class="status-hero">
+  <div>
+    <p class="eyebrow">Service status</p>
+    <h1>{{ summary.label }}</h1>
+    <p class="hero-subtitle">Current component health, 90 day history, and public incident updates.</p>
+  </div>
+  <aside class="score-panel status-summary-card status-{{ summary.status }}">
+    <span class="status-dot {{ 'success' if summary.status == 'operational' else ('warning' if summary.status in ['degraded','maintenance'] else 'critical') }}"></span>
+    <div>
+      <span class="muted-label">Overall</span>
+      <strong>{{ summary.label }}</strong>
+      <small>{{ summary.updated_at }}</small>
+    </div>
+  </aside>
+</section>
+
+<section class="panel status-history-panel">
+  <div class="panel-head">
+    <h2>90 Day History</h2>
+    <a class="btn ghost compact" href="/status/history">Open History</a>
+  </div>
+  <div class="history-grid history-grid-wide">
+    {% for day in history %}
+    <span class="history-cell status-{{ day.status }}" title="{{ day.date }} · {{ day.label }}"></span>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Components</h2>
+    <span class="badge info">{{ components|length }}</span>
+  </div>
+  <div class="component-table">
+    {% for component in components %}
+    <div class="component-row">
+      <div>
+        <strong>{{ component.name }}</strong>
+        <small>{{ component.description }}</small>
+      </div>
+      <span class="badge status-{{ component.status }}">{{ component.status_label }}</span>
+      <span>{{ component.uptime_90d }}% uptime</span>
+      <span>{{ component.latency_ms or '-' }} ms</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Recent Incidents</h2>
+    <span class="badge info">public</span>
+  </div>
+  <div class="incident-list">
+    {% for incident in incidents %}
+    <article class="incident-card">
+      <div class="panel-head">
+        <div>
+          <h3>{{ incident.title }}</h3>
+          <small>{{ incident.started_at }}{% if incident.resolved_at %} - {{ incident.resolved_at }}{% endif %}</small>
+        </div>
+        <span class="badge status-{{ incident.status }}">{{ incident.status }}</span>
+      </div>
+      {% for update in incident.updates %}
+      <div class="incident-update">
+        <strong>{{ update.status }}</strong>
+        <span>{{ update.created_at }}</span>
+        <p>{{ update.message }}</p>
+      </div>
+      {% endfor %}
+    </article>
+    {% else %}
+    <div class="empty-state compact">No public incidents in the latest window.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

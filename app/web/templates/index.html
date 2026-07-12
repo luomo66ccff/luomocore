@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Overview - LuomoCore{% endblock %}
+{% block module %}Overview{% endblock %}
+{% block content %}
+<section class="hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">Private server operations & memory center</p>
+    <h1>LuomoCore Command Bridge</h1>
+    <p class="hero-subtitle">Service status, project memory, reports, and AstrBot visibility in one quiet control surface.</p>
+  </div>
+  <aside class="score-panel">
+    <span class="status-dot {{ 'success' if score >= 80 else ('warning' if score >= 50 else 'critical') }}"></span>
+    <div>
+      <span class="muted-label">Stability Score</span>
+      <strong>{{ score }}</strong>
+    </div>
+    <dl>
+      <div><dt>Risk</dt><dd><span class="badge {{ 'success' if score >= 80 else ('warning' if score >= 50 else 'critical') }}">{{ risk_level }}</span></dd></div>
+      <div><dt>Last Updated</dt><dd>Now</dd></div>
+    </dl>
+  </aside>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card">
+    <span class="metric-title">CPU</span>
+    <strong>{{ metrics.cpu_percent }}%</strong>
+    <meter min="0" max="100" value="{{ metrics.cpu_percent }}"></meter>
+    <small>Processor load</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">Memory</span>
+    <strong>{{ metrics.memory_percent }}%</strong>
+    <meter min="0" max="100" value="{{ metrics.memory_percent }}"></meter>
+    <small>System memory usage</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">Disk</span>
+    <strong>{{ metrics.disk_percent }}%</strong>
+    <meter min="0" max="100" value="{{ metrics.disk_percent }}"></meter>
+    <small>Root storage usage</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">Docker</span>
+    <strong>{{ metrics.docker.running if metrics.docker.available else 'N/A' }}</strong>
+    <small>{{ metrics.docker.exited if metrics.docker.available else 'Socket unavailable' }} exited containers</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">Network</span>
+    <strong>{{ ((metrics.network.bytes_recv or 0) / 1024 / 1024)|round(1) }} MB</strong>
+    <small>Received since boot</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">AstrBot</span>
+    <strong>{{ astrbot_status }}</strong>
+    {% if astrbot_snapshot %}
+    <small>{{ astrbot_snapshot.mode or 'direct_api' }} · CPU {{ astrbot_snapshot.runtime.cpu_percent if astrbot_snapshot.runtime else astrbot_snapshot.cpu_percent }}% · {{ astrbot_snapshot.runtime.memory_mb if astrbot_snapshot.runtime else astrbot_snapshot.memory_mb }} MB</small>
+    {% else %}
+    <small>No snapshot yet</small>
+    {% endif %}
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Today Summary</h2>
+      <span class="badge info">Live</span>
+    </div>
+    <dl class="kv-list">
+      <div><dt>Brain events</dt><dd>{{ today_event_count }}</dd></div>
+      <div><dt>Daily report</dt><dd>{{ 'Ready' if report_ready else 'Pending' }}</dd></div>
+      <div><dt>HTTP 4xx / 5xx</dt><dd>{{ metrics.http_errors["4xx"] }} / {{ metrics.http_errors["5xx"] }}</dd></div>
+      <div><dt>Git commits</dt><dd>{{ today_commit_count }}</dd></div>
+      <div><dt>AstrBot status</dt><dd>{{ astrbot_status }}</dd></div>
+    </dl>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Ops Suggestions</h2>
+      <span class="badge notice">AI</span>
+    </div>
+    <ul class="clean-list">
+      {% for item in advice %}
+      <li>{{ item }}</li>
+      {% else %}
+      <li>System is steady. Keep observing.</li>
+      {% endfor %}
+    </ul>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Latest Report</h2>
+      <a class="btn ghost compact" href="/reports">Reports</a>
+    </div>
+    {% if latest_report %}
+      <a class="big-link" href="/reports/{{ latest_report.report_date }}">{{ latest_report.report_date }}</a>
+      <p>{{ latest_report.summary or 'Daily report is available.' }}</p>
+    {% else %}
+      <div class="empty-state compact">No reports generated yet.</div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Recent Alerts</h2>
+      <span class="badge {{ 'warning' if warning_events else 'success' }}">{{ warning_events|length }}</span>
+    </div>
+    <div class="event-list compact">
+      {% for event in warning_events %}
+      <article class="event-item severity-{{ event.severity }}">
+        <div class="event-meta">
+          <span>{{ event.created_at }}</span>
+          <span class="badge {{ event.severity }}">{{ event.severity }}</span>
+        </div>
+        <strong>{{ event.title }}</strong>
+        <small>{{ event.event_type }} · {{ event.source }}</small>
+      </article>
+      {% else %}
+      <div class="empty-state compact">No alerts. System is running steadily.</div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel wide">
+    <div class="panel-head">
+      <h2>Recent Memory Stream</h2>
+      <a class="btn ghost compact" href="/brain">Brain</a>
+    </div>
+    <div class="event-list">
+      {% for event in events %}
+      <article class="event-item severity-{{ event.severity }}">
+        <div class="event-meta">
+          <span>{{ event.created_at }}</span>
+          <span class="badge info">{{ event.event_type }}</span>
+          <span class="badge {{ event.severity }}">{{ event.severity }}</span>
+        </div>
+        <strong>{{ event.title }}</strong>
+        <p>{{ event.content or '' }}</p>
+      </article>
+      {% else %}
+      <div class="empty-state compact">No memory events yet.</div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

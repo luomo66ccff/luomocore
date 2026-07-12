@@ -1,0 +1,28 @@
+{% extends "public_base.html" %}
+{% block title %}Reports - LuomoCore{% endblock %}
+{% block module %}Reports{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Operations archive</p>
+    <h1>Daily Reports</h1>
+    <p>Readable snapshots of daily server operations and project memory.</p>
+  </div>
+</section>
+
+<section class="card-grid reports-grid">
+  {% for report in reports %}
+  <article class="report-card">
+    <div class="panel-head">
+      <span class="badge notice">Daily</span>
+      <span class="muted-label">{{ report.created_at or '—' }}</span>
+    </div>
+    <h2>{{ report.report_date }}</h2>
+    <p>{{ report.summary or 'No summary recorded.' }}</p>
+    <a class="btn secondary" href="/reports/{{ report.report_date }}">View Report</a>
+  </article>
+  {% else %}
+  <div class="empty-state">No reports generated yet.</div>
+  {% endfor %}
+</section>
+{% endblock %}

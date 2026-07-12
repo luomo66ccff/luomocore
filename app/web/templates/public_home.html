@@ -1,0 +1,113 @@
+{% extends "public_base.html" %}
+{% block title %}LuomoCore Public Status{% endblock %}
+{% block content %}
+<div class="mascot-card" style="margin-bottom: 22px;">
+  <div class="mascot-orb"><div class="mascot-face">✦</div></div>
+  <div class="mascot-content"><p class="eyebrow">Luomo-chan</p><h3>Cloud systems are under watch.</h3><p>Your files, APIs, terminals, and bots are quietly glowing.</p></div>
+</div>
+<section class="status-hero">
+  <div>
+    <p class="eyebrow">LuomoCore public status</p>
+    <h1>Operations status for ops.luomo.moe</h1>
+    <p class="hero-subtitle">Read-only service health, incident history, and public daily reports.</p>
+  </div>
+  <aside class="score-panel status-summary-card status-{{ summary.status }}">
+    <span class="status-dot {{ 'success' if summary.status == 'operational' else ('warning' if summary.status in ['degraded','maintenance'] else 'critical') }}"></span>
+    <div>
+      <span class="muted-label">Current Status</span>
+      <strong>{{ summary.label }}</strong>
+      <small>Updated {{ summary.updated_at }}</small>
+    </div>
+  </aside>
+</section>
+
+<section class="metric-grid public-route-grid">
+  <article class="metric-card">
+    <span class="metric-title">Enabled</span>
+    <strong>{{ routes.enabled }}</strong>
+    <small>Public read-only routes</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">Disabled</span>
+    <strong>{{ routes.disabled }}</strong>
+    <small>Public write routes</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">Documented</span>
+    <strong>{{ routes.documented }}</strong>
+    <small>Status and report endpoints</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">Incidents</span>
+    <strong>{{ summary.active_incidents }}</strong>
+    <small>Active public incidents</small>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel wide">
+    <div class="panel-head">
+      <h2>Component Health</h2>
+      <a class="btn ghost compact" href="/status">Full Status</a>
+    </div>
+    <div class="component-table">
+      {% for component in components %}
+      <div class="component-row">
+        <div>
+          <strong>{{ component.name }}</strong>
+          <small>{{ component.description }}</small>
+        </div>
+        <span class="badge status-{{ component.status }}">{{ component.status_label }}</span>
+        <span>{{ component.uptime_90d }}% uptime</span>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>30 Day History</h2>
+      <a class="btn ghost compact" href="/status/history">History</a>
+    </div>
+    <div class="history-grid">
+      {% for day in history %}
+      <span class="history-cell status-{{ day.status }}" title="{{ day.date }} · {{ day.label }}"></span>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Recent Incidents</h2>
+      <span class="badge info">public</span>
+    </div>
+    <div class="event-list compact">
+      {% for incident in incidents %}
+      <article class="event-item severity-{{ 'critical' if incident.severity == 'major' else 'warning' }}">
+        <div class="event-meta">
+          <span>{{ incident.started_at }}</span>
+          <span class="badge status-{{ incident.status }}">{{ incident.status }}</span>
+        </div>
+        <strong>{{ incident.title }}</strong>
+      </article>
+      {% else %}
+      <div class="empty-state compact">No public incidents.</div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Latest Reports</h2>
+      <a class="btn ghost compact" href="/reports">Reports</a>
+    </div>
+    <ul class="clean-list">
+      {% for report in reports %}
+      <li><a href="/reports/{{ report.report_date }}">{{ report.report_date }}</a> · {{ report.summary or 'Daily report' }}</li>
+      {% else %}
+      <li>No public reports yet.</li>
+      {% endfor %}
+    </ul>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Status Admin - LuomoCore{% endblock %}
+{% block module %}Status Admin{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Private status control</p>
+    <h1>Status Administration</h1>
+    <p>Read-only public status is managed here. Targets and raw errors stay private.</p>
+  </div>
+  <div class="action-row">
+    <form method="post" action="/admin/status/check-now">
+      <button class="btn primary" type="submit">Check Now</button>
+    </form>
+    <form method="post" action="/admin/status/check-luomofile">
+      <button class="btn ghost" type="submit">Check LuomoFile</button>
+    </form>
+    <form method="post" action="/admin/reports/generate-today">
+      <button class="btn ghost" type="submit">Generate Report</button>
+    </form>
+    <form method="post" action="/admin/cleanup/check">
+      <button class="btn ghost" type="submit">Cleanup Check</button>
+    </form>
+  </div>
+</section>
+
+{% if checked %}
+<div class="toast">Status check completed.</div>
+{% endif %}
+
+<section class="metric-grid">
+  <article class="metric-card">
+    <span class="metric-title">Overall</span>
+    <strong>{{ summary.label }}</strong>
+    <small>{{ summary.updated_at }}</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">Components</span>
+    <strong>{{ components|length }}</strong>
+    <small>Configured status components</small>
+  </article>
+  <article class="metric-card">
+    <span class="metric-title">Active Incidents</span>
+    <strong>{{ summary.active_incidents }}</strong>
+    <small>Public active incidents</small>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel wide">
+    <div class="panel-head">
+      <h2>Components</h2>
+      <a class="btn ghost compact" href="/admin/status/components">Manage</a>
+    </div>
+    <div class="component-table">
+      {% for component in components %}
+      <div class="component-row">
+        <div>
+          <strong>{{ component.name }}</strong>
+          <small>{{ component.slug }} · {{ component.check_type }}</small>
+        </div>
+        <span class="badge status-{{ component.current_status or 'operational' }}">{{ component.current_status or 'operational' }}</span>
+        <span>{{ component.latency_ms or '-' }} ms</span>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <h2>Incidents</h2>
+      <a class="btn ghost compact" href="/admin/status/incidents">Manage</a>
+    </div>
+    <div class="event-list compact">
+      {% for item in incidents %}
+      <article class="event-item severity-{{ 'critical' if item.incident.severity == 'major' else 'warning' }}">
+        <div class="event-meta">
+          <span>{{ item.incident.started_at }}</span>
+          <span class="badge status-{{ item.incident.status }}">{{ item.incident.status }}</span>
+        </div>
+        <strong>{{ item.incident.title }}</strong>
+      </article>
+      {% else %}
+      <div class="empty-state compact">No incidents.</div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

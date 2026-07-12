@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d12">
+  <title>Login - LuomoCore</title>
+  <link rel="stylesheet" href="/static/style.css?v=20260710-1">
+</head>
+<body class="login-body">
+  <main class="login-shell">
+    <section class="login-card" aria-label="LuomoCore login">
+      <div class="login-brand">
+        <span class="brand-mark large">LC</span>
+        <div>
+          <h1>LuomoCore</h1>
+          <p>Command Bridge Access</p>
+        </div>
+      </div>
+      <p class="login-copy">Private operations dashboard. Authorized access only.</p>
+      {% if error %}
+      <div class="login-error">Invalid username or password.</div>
+      {% endif %}
+      <form class="login-form" method="post" action="/login">
+        <label>
+          <span>Username</span>
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label>
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn primary wide" type="submit">Enter Command Bridge</button>
+      </form>
+      <div class="login-foot">
+        <span class="pulse-dot"></span>
+        <span>Secure Session</span>
+        <span>Protected by LuomoCore Auth</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d12">
+  <title>{% block title %}LuomoCore{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css?v=20260711-1">
+</head>
+<body>
+  {% set path = request.url.path %}
+  <header class="topbar">
+    <a class="brand" href="/admin">
+      <span class="brand-mark">LC</span>
+      <span>
+        <strong>LuomoCore</strong>
+        <small>Command Bridge</small>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a class="{{ 'active' if path == '/admin' else '' }}" href="/admin">Overview</a>
+      <a class="{{ 'active' if path.startswith('/admin/status') else '' }}" href="/admin/status">Status Admin</a>
+      <a class="{{ 'active' if path.startswith('/brain') else '' }}" href="/brain">Brain</a>
+      <a class="{{ 'active' if path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+      <a class="{{ 'active' if path.startswith('/repos') else '' }}" href="/repos">Repos</a>
+      <a class="{{ 'active' if path.startswith('/astrbot') else '' }}" href="/astrbot">AstrBot</a>
+      <a class="{{ 'active' if path.startswith('/steambot') else '' }}" href="/steambot">Steam Bot</a>
+      <a class="{{ 'active' if path.startswith('/settings') else '' }}" href="/settings">Settings</a>
+    </nav>
+    <div class="user-cluster">
+      <span class="module-chip">{% block module %}Command Bridge{% endblock %}</span>
+      <a class="btn ghost compact" href="/">Public</a>
+      <span class="user-chip">luomo</span>
+      <form method="post" action="/logout">
+        <button class="btn ghost compact" type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+  <main class="shell">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">LuomoCore · Private Command Bridge</footer>
+</body>
+</html>

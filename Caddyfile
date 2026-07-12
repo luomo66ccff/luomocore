@@ -1,0 +1,3 @@
+ops.luomo.moe {
+	reverse_proxy luomocore:8787
+}

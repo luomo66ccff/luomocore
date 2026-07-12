@@ -1,0 +1,14 @@
+{% extends "public_base.html" %}
+{% block title %}Report {{ report_date }} - LuomoCore{% endblock %}
+{% block module %}Report Detail{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Daily operations report</p>
+    <h1>{{ report_date }}</h1>
+  </div>
+  <a class="btn secondary" href="/reports">Back to Reports</a>
+</section>
+<article class="markdown-body">{{ report_html|safe }}</article>
+<p class="muted-note">Sensitive paths and credentials are redacted from the public view. Detailed operational data requires administrator access.</p>
+{% endblock %}

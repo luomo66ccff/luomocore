@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Status Incidents - LuomoCore{% endblock %}
+{% block module %}Status Incidents{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Incident timeline</p>
+    <h1>Incidents</h1>
+    <p>Create, update, and resolve public status incidents.</p>
+  </div>
+  <a class="btn secondary" href="/admin/status">Back</a>
+</section>
+
+<section class="panel memory-form">
+  <div class="panel-head">
+    <h2>Create Incident</h2>
+    <span class="badge warning">manual</span>
+  </div>
+  <form method="post" action="/admin/status/incidents/create">
+    <label><span>Title</span><input name="title" required></label>
+    <label><span>Severity</span><select name="severity">
+      <option value="minor">minor</option>
+      <option value="major">major</option>
+      <option value="maintenance">maintenance</option>
+    </select></label>
+    <label class="checkline"><input type="checkbox" name="public" value="1" checked> Public</label>
+    <label class="full"><span>Message</span><textarea name="message"></textarea></label>
+    <button class="btn primary full" type="submit">Create Incident</button>
+  </form>
+</section>
+
+<section class="incident-list">
+  {% for item in incidents %}
+  <article class="panel incident-card">
+    <div class="panel-head">
+      <div>
+        <h2>{{ item.incident.title }}</h2>
+        <small>{{ item.incident.started_at }}{% if item.incident.resolved_at %} - {{ item.incident.resolved_at }}{% endif %}</small>
+      </div>
+      <span class="badge status-{{ item.incident.status }}">{{ item.incident.status }}</span>
+    </div>
+    <dl class="kv-list">
+      <div><dt>Severity</dt><dd>{{ item.incident.severity }}</dd></div>
+      <div><dt>Public</dt><dd>{{ 'yes' if item.incident.public else 'no' }}</dd></div>
+    </dl>
+    {% for update in item.updates %}
+    <div class="incident-update">
+      <strong>{{ update.status }}</strong>
+      <span>{{ update.created_at }}</span>
+      <p>{{ update.message }}</p>
+    </div>
+    {% endfor %}
+    {% if item.incident.status != 'resolved' %}
+    <form class="stack-form" method="post" action="/admin/status/incidents/{{ item.incident.id }}/update">
+      <label><span>Status</span><select name="status_value">
+        <option value="investigating">investigating</option>
+        <option value="identified">identified</option>
+        <option value="monitoring">monitoring</option>
+        <option value="resolved">resolved</option>
+      </select></label>
+      <label class="checkline"><input type="checkbox" name="public" value="1" checked> Public</label>
+      <label class="full"><span>Message</span><textarea name="message"></textarea></label>
+      <button class="btn secondary full" type="submit">Add Update</button>
+    </form>
+    <form method="post" action="/admin/status/incidents/{{ item.incident.id }}/resolve">
+      <input name="message" placeholder="Resolution note">
+      <button class="btn ghost" type="submit">Resolve</button>
+    </form>
+    {% endif %}
+  </article>
+  {% else %}
+  <div class="empty-state">No incidents yet.</div>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Repos - LuomoCore{% endblock %}
+{% block module %}Repos{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Git powered project memory</p>
+    <h1>Git Memory</h1>
+    <p>Configured repositories are scanned into LuomoCore memory with remote addresses masked.</p>
+  </div>
+  <form method="post" action="/repos/scan">
+    <button class="btn primary" type="submit">Scan Now</button>
+  </form>
+</section>
+
+{% if request.query_params.get('scanned') == '1' %}
+<div class="toast">Repository scan completed.</div>
+{% endif %}
+
+{% if repos %}
+<section class="repo-grid">
+  {% for repo in repos %}
+  <article class="repo-card {{ 'has-warning' if repo.scan_error else '' }}">
+    <div class="panel-head">
+      <h2>{{ repo.name }}</h2>
+      <span class="badge {{ 'success' if repo.enabled else 'warning' }}">{{ 'enabled' if repo.enabled else 'disabled' }}</span>
+    </div>
+    <dl class="kv-list">
+      <div><dt>Path</dt><dd><code>{{ repo.path }}</code></dd></div>
+      <div><dt>Branch</dt><dd>{{ repo.branch or '—' }}</dd></div>
+      <div><dt>Remote</dt><dd>{{ repo.remote_url or '—' }}</dd></div>
+      <div><dt>Today commits</dt><dd>{{ repo.today_commit_count or 0 }}</dd></div>
+      <div><dt>Last commit</dt><dd>{{ repo.last_commit or '—' }}</dd></div>
+      <div><dt>Last scanned</dt><dd>{{ repo.last_scanned or '—' }}</dd></div>
+    </dl>
+    {% if repo.scan_error %}
+    <div class="warning-box">{{ repo.scan_error }}</div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="empty-state">
+  <h2>No repositories configured.</h2>
+  <p>Configure GIT_MONITOR_REPOS to enable project memory.</p>
+</section>
+{% endif %}
+{% endblock %}

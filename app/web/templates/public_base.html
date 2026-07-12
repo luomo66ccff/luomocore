@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d12">
+  <title>{% block title %}LuomoCore Status{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css?v=20260711-1">
+</head>
+<body class="public-site">
+  {% set path = request.url.path %}
+  <header class="topbar public-topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">LC</span>
+      <span>
+        <strong>LuomoCore</strong>
+        <small>Public Status</small>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Public">
+      <a class="{{ 'active' if path == '/' else '' }}" href="/">Home</a>
+      <a class="{{ 'active' if path.startswith('/status') else '' }}" href="/status">Status</a>
+      <a class="{{ 'active' if path.startswith('/reports') else '' }}" href="/reports">Reports</a>
+      <a href="/api/public/status">API</a>
+    </nav>
+    <div class="user-cluster">
+      <a class="btn ghost compact" href="/login">Admin Login</a>
+    </div>
+  </header>
+  <main class="shell">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">LuomoCore · Public read-only operations status · Tokyo node</footer>
+</body>
+</html>

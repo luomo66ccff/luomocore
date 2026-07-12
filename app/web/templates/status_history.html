@@ -1,0 +1,27 @@
+{% extends "public_base.html" %}
+{% block title %}Status History - LuomoCore{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Status history</p>
+    <h1>{{ days }} Day History</h1>
+    <p>Daily public status rollup. Hover a cell for date and state.</p>
+  </div>
+  <a class="btn secondary" href="/status">Back to Status</a>
+</section>
+
+<section class="panel">
+  <div class="history-grid history-grid-wide">
+    {% for day in history %}
+    <span class="history-cell status-{{ day.status }}" title="{{ day.date }} · {{ day.label }}"></span>
+    {% endfor %}
+  </div>
+  <div class="status-legend">
+    <span><i class="legend-dot status-operational"></i> Operational</span>
+    <span><i class="legend-dot status-degraded"></i> Degraded</span>
+    <span><i class="legend-dot status-partial_outage"></i> Partial outage</span>
+    <span><i class="legend-dot status-major_outage"></i> Major outage</span>
+    <span><i class="legend-dot status-maintenance"></i> Maintenance</span>
+  </div>
+</section>
+{% endblock %}

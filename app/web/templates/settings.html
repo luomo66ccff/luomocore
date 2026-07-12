@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Settings - LuomoCore{% endblock %}
+{% block module %}Settings{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Configuration status</p>
+    <h1>Settings</h1>
+    <p>Status-only configuration panels. Sensitive values remain hidden.</p>
+  </div>
+  <span class="badge muted">masked</span>
+</section>
+
+<section class="settings-grid">
+  {% for title, group in [
+    ('Basic', status.basic),
+    ('Auth', status.auth),
+    ('Storage', status.storage),
+    ('Cloudflare', status.cloudflare),
+    ('AstrBot', status.astrbot if status.astrbot is defined else status.remote_agents),
+    ('Remote Agents', status.remote_agents),
+    ('Git Memory', status.git),
+    ('Backups', status.backup)
+  ] %}
+  <article class="panel settings-panel">
+    <div class="panel-head">
+      <h2>{{ title }}</h2>
+      <span class="badge info">status</span>
+    </div>
+    <dl class="kv-list">
+      {% for key, value in group.items() %}
+      <div>
+        <dt>{{ key }}</dt>
+        <dd>
+          {% if value == 'configured' %}
+          <span class="badge success">configured</span>
+          {% elif value == 'missing' %}
+          <span class="badge muted">missing</span>
+          {% elif value == 'hidden' %}
+          <span class="badge muted">hidden</span>
+          {% elif value is sameas true %}
+          <span class="badge success">yes</span>
+          {% elif value is sameas false %}
+          <span class="badge muted">no</span>
+          {% else %}
+          {{ value or '—' }}
+          {% endif %}
+        </dd>
+      </div>
+      {% endfor %}
+    </dl>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
